@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 import { useNetworkSim } from "@/lib/offline";
 import { queryClient } from "@/lib/queryClient";
 import { useMe } from "@/lib/session";
-import type { Alert, Incident, Personnel, Presence, PunchEvent, PunchScanResult, TeamReadiness } from "@/lib/types";
+import type { Alert, Incident, Personnel, Presence, PunchEvent, PunchScanResult, Team, TeamReadiness } from "@/lib/types";
 
 const SELF_ACTIONS: { presence: Presence; label: string }[] = [
   { presence: "AVAILABLE", label: "Available" },
@@ -68,7 +68,14 @@ export default function ResponderView() {
   });
   const teamsQuery = useQuery({
     queryKey: ["teams"],
-    queryFn: () => apiGet<TeamReadiness[]>("/teams"),
+    queryFn: () => apiGet<Team[]>("/teams"),
+  });
+  const readinessQuery = useQuery({
+    queryKey: ["readiness"],
+    queryFn: async (): Promise<TeamReadiness[]> => {
+      const overview = await apiGet<{ readiness: TeamReadiness[] }>("/overview");
+      return overview.readiness;
+    },
   });
 
   const person = personQuery.data;
@@ -80,7 +87,8 @@ export default function ResponderView() {
   });
   const incidents = incidentsQuery.data ?? [];
   const openAlerts = alerts.filter((alert) => !alert.acknowledged);
-  const team = (teamsQuery.data ?? []).find((entry) => entry.team.id === person?.team_id)?.team;
+  const readiness = readinessQuery.data ?? [];
+  const team = readiness.find((entry: TeamReadiness) => entry.team.id === person?.team_id)?.team;
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["personnel"] });

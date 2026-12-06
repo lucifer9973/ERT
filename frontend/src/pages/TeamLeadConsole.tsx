@@ -33,7 +33,7 @@ import { apiErrorMessage, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 import { useMe } from "@/lib/session";
-import type { Alert, Personnel, Presence, PunchEvent, TeamReadiness } from "@/lib/types";
+import type { Alert, Personnel, Presence, PunchEvent, Team, TeamReadiness } from "@/lib/types";
 
 export default function TeamLeadConsole() {
   const { data: me } = useMe();
@@ -41,7 +41,14 @@ export default function TeamLeadConsole() {
 
   const teamsQuery = useQuery({
     queryKey: ["teams"],
-    queryFn: () => apiGet<TeamReadiness[]>("/teams"),
+    queryFn: () => apiGet<Team[]>("/teams"),
+  });
+  const readinessQuery = useQuery({
+    queryKey: ["readiness"],
+    queryFn: async (): Promise<TeamReadiness[]> => {
+      const overview = await apiGet<{ readiness: TeamReadiness[] }>("/overview");
+      return overview.readiness;
+    },
   });
   const personnelQuery = useQuery({
     queryKey: ["personnel", "team", teamId],
@@ -59,7 +66,8 @@ export default function TeamLeadConsole() {
     refetchInterval: 20_000,
   });
 
-  const teamEntry = (teamsQuery.data ?? []).find((entry) => entry.team.id === teamId);
+  const readiness = readinessQuery.data ?? [];
+  const teamEntry = readiness.find((entry: TeamReadiness) => entry.team.id === teamId);
   const team = teamEntry?.team;
   const roster = personnelQuery.data ?? [];
   const alerts = alertsQuery.data ?? [];

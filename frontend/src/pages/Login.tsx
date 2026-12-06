@@ -20,6 +20,14 @@ const ROLE_LABEL: Record<Role, string> = {
   COMMAND_DISPLAY: "Command display",
 };
 
+const FALLBACK_PERSONAS: Persona[] = [
+  { username: "ic.demo", name: "Sarah Chen", role: "IC_OPERATOR", role_title: "Incident Commander", pin: "1234" },
+  { username: "lead.demo", name: "Marcus Kim", role: "TEAM_LEAD", role_title: "Team Lead", pin: "1234" },
+  { username: "responder1.demo", name: "Alex Rivera", role: "RESPONDER", role_title: "ERT Responder", pin: "1234" },
+  { username: "responder2.demo", name: "Jordan Lee", role: "RESPONDER", role_title: "ERT Responder", pin: "1234" },
+  { username: "admin.demo", name: "System Admin", role: "SYSTEM_ADMIN", role_title: "System Administrator", pin: "1234" },
+];
+
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
@@ -81,9 +89,11 @@ export default function Login() {
     queryKey: ["personas"],
     queryFn: () => apiGet<Persona[]>("/auth/personas"),
     staleTime: 60_000,
+    retry: 1,
+    retryDelay: 1000,
   });
 
-  const personas = personasQuery.data ?? [];
+  const personas = (personasQuery.data && personasQuery.data.length > 0) ? personasQuery.data : FALLBACK_PERSONAS;
 
   useEffect(() => {
     if (me) navigate(roleHome(me.role), { replace: true });
@@ -254,8 +264,13 @@ export default function Login() {
               <div className="text-xs font-medium text-muted-foreground">Demo personas</div>
               <div className="text-[11px] text-muted-foreground">Press 1–5</div>
             </div>
+            {personasQuery.isError && (
+              <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-[10px] text-amber-700">
+                Backend offline – using fallback personas
+              </div>
+            )}
             <div className="divide-y divide-border border-y border-border">
-              {personasQuery.isLoading &&
+              {personasQuery.isLoading && !personasQuery.isError &&
                 Array.from({ length: 5 }).map((_, index) => (
                   <div key={index} className="h-12 animate-pulse bg-muted/40" />
                 ))}

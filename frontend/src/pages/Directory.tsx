@@ -27,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { apiErrorMessage, apiGet } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import type { Personnel, TeamReadiness } from "@/lib/types";
+import type { Personnel, Team, TeamReadiness } from "@/lib/types";
 
 export default function Directory() {
   const [search, setSearch] = useState("");
@@ -37,15 +37,22 @@ export default function Directory() {
 
   const teamsQuery = useQuery({
     queryKey: ["teams"],
-    queryFn: () => apiGet<TeamReadiness[]>("/teams?active_only=true"),
+    queryFn: () => apiGet<Team[]>("/teams"),
+  });
+  const readinessQuery = useQuery({
+    queryKey: ["readiness"],
+    queryFn: async (): Promise<TeamReadiness[]> => {
+      const overview = await apiGet<{ readiness: TeamReadiness[] }>("/overview");
+      return overview.readiness;
+    },
   });
   const personnelQuery = useQuery({
     queryKey: ["personnel"],
     queryFn: () => apiGet<Personnel[]>("/personnel"),
   });
 
-  const readiness = teamsQuery.data ?? [];
-  const teams = readiness.map((entry) => entry.team);
+  const readiness = readinessQuery.data ?? [];
+  const teams = readiness.map((entry: TeamReadiness) => entry.team);
   const personnel = personnelQuery.data ?? [];
 
   const teamName = (teamId: string | null) => teams.find((team) => team.id === teamId)?.name ?? "Unassigned";

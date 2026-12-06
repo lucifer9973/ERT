@@ -48,6 +48,7 @@ import type {
   Overview,
   Personnel,
   TargetMode,
+  Team,
   TeamReadiness,
 } from "@/lib/types";
 
@@ -103,7 +104,14 @@ export default function IcConsole() {
   });
   const teamsQuery = useQuery({
     queryKey: ["teams"],
-    queryFn: () => apiGet<TeamReadiness[]>("/teams?active_only=true"),
+    queryFn: () => apiGet<Team[]>("/teams"),
+  });
+  const readinessQuery = useQuery({
+    queryKey: ["readiness"],
+    queryFn: async (): Promise<TeamReadiness[]> => {
+      const overview = await apiGet<{ readiness: TeamReadiness[] }>("/overview");
+      return overview.readiness;
+    },
   });
   const personnelQuery = useQuery({
     queryKey: ["personnel"],
@@ -117,8 +125,8 @@ export default function IcConsole() {
   });
 
   const overview = overviewQuery.data;
-  const readiness = teamsQuery.data ?? [];
-  const teams = readiness.map((entry) => entry.team);
+  const readiness = readinessQuery.data ?? [];
+  const teams = readiness.map((entry: TeamReadiness) => entry.team);
   const personnel = (personnelQuery.data ?? []).filter((person) => person.active);
   const activeIncidents = overview?.active_incidents ?? [];
   const detail = detailQuery.data;
@@ -462,7 +470,7 @@ export default function IcConsole() {
 
                   {form.target_mode === "TEAMS" && (
                     <div className="space-y-0.5 rounded border border-border p-1.5">
-                      {readiness.map(({ team, on_shift, indicator }) => (
+                      {readiness.map(({ team, on_shift, indicator }: TeamReadiness) => (
                         <label
                           key={team.id}
                           className={cn(

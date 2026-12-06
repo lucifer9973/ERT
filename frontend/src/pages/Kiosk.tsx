@@ -27,7 +27,7 @@ import { apiErrorMessage, apiGet, apiPost } from "@/lib/api";
 import { useNetworkSim } from "@/lib/offline";
 import { queryClient } from "@/lib/queryClient";
 import { roleHome, useMe } from "@/lib/session";
-import type { Personnel, PunchEvent, PunchScanResult, TeamReadiness } from "@/lib/types";
+import type { Personnel, PunchEvent, PunchScanResult, Team, TeamReadiness } from "@/lib/types";
 
 export default function Kiosk() {
   const { data: me, isLoading: meLoading } = useMe();
@@ -48,7 +48,15 @@ export default function Kiosk() {
 
   const teamsQuery = useQuery({
     queryKey: ["teams"],
-    queryFn: () => apiGet<TeamReadiness[]>("/teams?active_only=true"),
+    queryFn: () => apiGet<Team[]>("/teams"),
+    enabled: !!me,
+  });
+  const readinessQuery = useQuery({
+    queryKey: ["readiness"],
+    queryFn: async (): Promise<TeamReadiness[]> => {
+      const overview = await apiGet<{ readiness: TeamReadiness[] }>("/overview");
+      return overview.readiness;
+    },
     enabled: !!me,
   });
   const personnelQuery = useQuery({
@@ -63,7 +71,8 @@ export default function Kiosk() {
     enabled: !!me,
   });
 
-  const teams = (teamsQuery.data ?? []).map((entry) => entry.team);
+  const readiness = readinessQuery.data ?? [];
+  const teams = readiness.map((entry: TeamReadiness) => entry.team);
   const teamName = (teamId: string | null) => teams.find((team) => team.id === teamId)?.name ?? "Unassigned";
   const demoPeople = (personnelQuery.data ?? []).slice(0, 6);
 
@@ -355,7 +364,7 @@ export default function Kiosk() {
           <div className="rounded-lg border border-border bg-card p-4">
             <div className="mb-3 text-sm font-medium text-muted-foreground">Team check-in load</div>
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {(teamsQuery.data ?? []).map((entry) => (
+              {readiness.map((entry: TeamReadiness) => (
                 <div key={entry.team.id}>
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="truncate text-muted-foreground">{entry.team.name}</span>

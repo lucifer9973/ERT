@@ -456,7 +456,14 @@ export default function AdminConsole() {
   });
   const teamsQuery = useQuery({
     queryKey: ["teams"],
-    queryFn: () => apiGet<TeamReadiness[]>("/teams"),
+    queryFn: () => apiGet<Team[]>("/teams"),
+  });
+  const readinessQuery = useQuery({
+    queryKey: ["readiness"],
+    queryFn: async (): Promise<TeamReadiness[]> => {
+      const overview = await apiGet<{ readiness: TeamReadiness[] }>("/overview");
+      return overview.readiness;
+    },
   });
   const personnelQuery = useQuery({
     queryKey: ["personnel"],
@@ -481,8 +488,8 @@ export default function AdminConsole() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const readiness = teamsQuery.data ?? [];
-  const teams = readiness.map((entry) => entry.team);
+  const readiness = readinessQuery.data ?? [];
+  const teams = readiness.map((entry: TeamReadiness) => entry.team);
   const personnel = personnelQuery.data ?? [];
   const overview = overviewQuery.data;
 
@@ -510,11 +517,11 @@ export default function AdminConsole() {
     });
   }, [personnel, teamFilter, presenceFilter, search]);
 
-  const teamName = (teamId: string | null) => teams.find((team) => team.id === teamId)?.name ?? "Unassigned";
+  const teamName = (teamId: string | null) => teams.find((team: Team) => team.id === teamId)?.name ?? "Unassigned";
 
   const presenceCounts = overview?.presence_counts ?? {};
   const activeIncidents = overview?.active_incidents ?? [];
-  const criticalTeams = readiness.filter((entry) => entry.indicator === "CRITICAL" && entry.team.active).length;
+  const criticalTeams = readiness.filter((entry: TeamReadiness) => entry.indicator === "CRITICAL" && entry.team.active).length;
 
   return (
     <AppShell
@@ -559,7 +566,7 @@ export default function AdminConsole() {
         <TabsList>
           <TabsTrigger value="overview">Operating overview</TabsTrigger>
           <TabsTrigger value="personnel">Personnel ({personnel.length})</TabsTrigger>
-          <TabsTrigger value="teams">Teams ({teams.filter((team) => team.active).length})</TabsTrigger>
+          <TabsTrigger value="teams">Teams ({teams.filter((team: Team) => team.active).length})</TabsTrigger>
           <TabsTrigger value="escalation">Escalation policies</TabsTrigger>
           <TabsTrigger value="activity">Audit trail</TabsTrigger>
         </TabsList>
@@ -584,7 +591,7 @@ export default function AdminConsole() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border border-t border-border">
-                  {readiness.map(({ team, on_shift, deployed, ready, indicator }) => (
+                  {readiness.map(({ team, on_shift, deployed, ready, indicator }: TeamReadiness) => (
                     <div
                       key={team.id}
                       className={cn(
@@ -837,7 +844,7 @@ export default function AdminConsole() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {readiness.map(({ team, on_shift, deployed, ready, indicator }) => (
+                  {readiness.map(({ team, on_shift, deployed, ready, indicator }: TeamReadiness) => (
                     <TableRow key={team.id} className={!team.active ? "opacity-60" : undefined}>
                       <TableCell>
                         <div className="flex items-center gap-2">
