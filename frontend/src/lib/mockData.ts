@@ -303,7 +303,7 @@ export const MOCK_INCIDENTS = [
     created_at: "2026-12-04T16:42:08Z",
     resolved_at: null,
     escalation_level: 0,
-    ack_count: 12,
+    ack_count: 11,
     alert_count: 19,
     escalation_policy_id: null,
     last_escalation_at: null,
@@ -326,7 +326,7 @@ export const MOCK_INCIDENTS = [
     created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
     resolved_at: null,
     escalation_level: 0,
-    ack_count: 3,
+    ack_count: 1,
     alert_count: 3,
     escalation_policy_id: null,
     last_escalation_at: null,
@@ -392,8 +392,8 @@ export const MOCK_ALERTS = [
     to_personnel_id: "personnel-3",
     to_name: "Alex Rivera",
     team_id: "team-2",
-    acknowledged: true,
-    acknowledged_at: "2026-12-04T16:43:00Z",
+    acknowledged: false,
+    acknowledged_at: null,
     escalated: false,
     escalation_step: 1,
     escalated_at: null,
@@ -408,7 +408,7 @@ export const MOCK_ALERTS = [
     incident_type: "Fire",
     priority: "CRITICAL" as const,
     to_personnel_id: "personnel-4",
-    to_name: "Jordan Lee",
+    to_name: "Jordan Park",
     team_id: "team-2",
     acknowledged: false,
     acknowledged_at: null,
@@ -444,7 +444,7 @@ export const MOCK_ALERTS = [
     incident_type: "Fire",
     priority: "CRITICAL" as const,
     to_personnel_id: "personnel-7",
-    to_name: "Maria Garcia",
+    to_name: "Lisa Tran",
     team_id: "team-1",
     acknowledged: false,
     acknowledged_at: null,
@@ -465,8 +465,8 @@ export const MOCK_ALERTS = [
     to_personnel_id: "personnel-5",
     to_name: "Priya Shah",
     team_id: "team-3",
-    acknowledged: true,
-    acknowledged_at: "2026-12-04T14:45:00Z",
+    acknowledged: false,
+    acknowledged_at: null,
     escalated: false,
     escalation_step: 1,
     escalated_at: null,
@@ -483,8 +483,8 @@ export const MOCK_ALERTS = [
     to_personnel_id: "personnel-10",
     to_name: "Robert Kim",
     team_id: "team-3",
-    acknowledged: false,
-    acknowledged_at: null,
+    acknowledged: true,
+    acknowledged_at: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
     escalated: false,
     escalation_step: 1,
     escalated_at: null,
@@ -536,7 +536,7 @@ export const MOCK_ALERTS = [
     incident_type: "Security Breach",
     priority: "HIGH" as const,
     to_personnel_id: "personnel-7",
-    to_name: "Maria Garcia",
+    to_name: "Lisa Tran",
     team_id: "team-1",
     acknowledged: false,
     acknowledged_at: null,
@@ -609,7 +609,7 @@ export const MOCK_AUDIT = [
 ];
 
 // ==================== SHIFTS ====================
-export const MOCK_SHIFTS = [
+export const MOCK_SHIFTS: Shift[] = [
   {
     id: "shift-1",
     name: "Morning Shift",
@@ -664,7 +664,7 @@ export const MOCK_SHIFTS = [
 ];
 
 // ==================== PUNCH EVENTS ====================
-export const MOCK_PUNCHES = [
+export const MOCK_PUNCHES: PunchEvent[] = [
   { id: "punch-1", personnel_id: "personnel-1", personnel_name: "Sarah Chen", team_id: "team-1", type: "IN", method: "QR_SIM", timestamp: "2026-12-04T08:00:00Z", by_user: "personnel-1", note: "Shift start", offline_queued: false },
   { id: "punch-2", personnel_id: "personnel-2", personnel_name: "Marcus Kim", team_id: "team-1", type: "IN", method: "QR_SIM", timestamp: "2026-12-04T08:15:00Z", by_user: "personnel-2", note: "Shift start", offline_queued: false },
   { id: "punch-3", personnel_id: "personnel-3", personnel_name: "Alex Rivera", team_id: "team-2", type: "IN", method: "QR_SIM", timestamp: "2026-12-04T07:45:00Z", by_user: "personnel-3", note: "Shift start", offline_queued: false },
